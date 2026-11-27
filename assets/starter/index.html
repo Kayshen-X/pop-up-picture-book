@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN" data-narration-root="https://oss.zseven.cn/pbook/assets/voice/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f0e7">
+  <meta name="description" content="一本本翻开，听见藏在纸页里的故事。星光书屋是一个可以环绕观看的有声立体绘本书架。">
+  <title>星光书屋 · 有声立体绘本</title>
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <script type="module" src="story.js"></script>
+</head>
+<body>
+  <header class="site-header frame">
+    <a class="brand" href="#shelf" aria-label="星光书屋 · 回到书架">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span>星光书屋</span>
+    </a>
+    <nav class="header-tools" aria-label="网站导航">
+      <a class="tool shelf-link" id="shelf-link" href="#shelf">书架</a>
+      <button class="tool index-trigger" id="open-index" type="button" aria-haspopup="dialog" aria-controls="book-index" hidden>目录</button>
+      <button class="tool sound-tool" id="sound" type="button" aria-label="环境音" aria-pressed="false" hidden>
+        <span class="sound-icon" aria-hidden="true">♪</span>
+        <span class="sound-label">环境音</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="frame bookshelf" id="bookshelf" aria-labelledby="shelf-title" hidden>
+    <div class="shelf-heading">
+      <p class="eyebrow">有声立体绘本</p>
+      <h1 id="shelf-title">今晚听哪一本？</h1>
+      <p class="shelf-intro">选一本翻开。听故事，也可以转动书页，看看立起来的纸雕。</p>
+    </div>
+    <div class="shelf-grid" id="shelf-grid"></div>
+  </main>
+
+  <main class="frame reader" id="reader" aria-label="云朵修理铺">
+    <section class="spread" aria-labelledby="story-title">
+      <div class="story-copy" id="story-copy">
+        <p class="eyebrow" id="eyebrow"><span id="page-label">有声立体绘本</span></p>
+        <h1 class="story-title" id="story-title"><span>云朵</span><span class="title-accent">修理铺</span></h1>
+        <p class="story-text" id="story-text">小刺猬平时修伞、补围裙。<br>这天，一朵漏雨的云飘到了修理铺门口。</p>
+        <div class="story-actions">
+          <button class="listen-button" id="listen" type="button" aria-pressed="false" hidden>
+            <span class="play-icon" aria-hidden="true"></span>
+            <span id="listen-label">听绘本</span>
+          </button>
+          <button class="read-button" id="read" type="button" aria-label="翻开绘本"><span id="read-label">翻开绘本</span><span class="small-ornament" aria-hidden="true">✦</span></button>
+        </div>
+        <div class="narration-progress" id="narration-progress" hidden>
+          <input type="range" id="narration-position" aria-label="朗读进度" min="0" max="1" step=".1" value="0" disabled>
+          <span class="narration-time" id="narration-time">0:00 / 0:00</span>
+        </div>
+        <p class="narration-error" id="narration-error" role="status" hidden>朗读暂时无法播放，请重试。</p>
+        <audio id="narration" preload="metadata"></audio>
+      </div>
+
+      <figure class="scene">
+        <div class="scene-viewport" id="scene-viewport">
+          <div class="scene-space" id="scene-space">
+            <div class="artwork">
+              <img id="scene-image" class="scene-image" src="assets/cloud-cover.webp" alt="穿绿色围裙的小刺猬在木头修理铺门前，仰头看一朵破了口的淡紫色纸云。" width="768" height="512" fetchpriority="high" draggable="false">
+              <img id="outgoing" class="scene-image outgoing" alt="" draggable="false" aria-hidden="true" hidden>
+              <div class="turn-sheet" id="turn-sheet" aria-hidden="true" hidden>
+                <div class="turn-face turn-front" id="turn-front"></div>
+                <div class="turn-face turn-back" id="turn-back"></div>
+              </div>
+            </div>
+            <button class="star-touch" id="star-touch" type="button" aria-label="点亮场景">
+              <span class="star-ring" aria-hidden="true"></span>
+            </button>
+            <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+          </div>
+          <div class="scene-stage" id="scene-stage"></div>
+          <div class="viewer-modes" id="viewer-modes" role="group" aria-label="绘本视图" hidden>
+            <button id="art-mode" type="button" aria-pressed="true">原画</button>
+            <button id="orbit-mode" type="button" aria-pressed="false">360° 纸雕</button>
+          </div>
+        </div>
+        <figcaption class="scene-hint">
+          <div class="stage-listen-slot" id="stage-listen-slot"></div>
+          <span class="scene-guide fallback-guide">左右拖动插画翻页</span>
+          <span class="scene-guide orbit-guide" hidden>
+            <span class="desktop-hint">拖动环绕 · 滚轮缩放</span>
+            <span class="touch-hint">拖动环绕 · 双指缩放</span>
+          </span>
+          <div class="view-controls" id="view-controls" hidden>
+            <button class="view-button star-control" id="light-star" type="button" aria-label="点亮场景">✦</button>
+            <button class="view-button" id="auto-orbit" type="button" aria-pressed="false">自动环绕</button>
+            <select class="view-button view-select" id="view-angle" aria-label="快捷视角">
+              <option value="" selected>视角</option>
+              <option value="front">正面</option>
+              <option value="back">背面</option>
+              <option value="top">俯视</option>
+              <option value="bottom">书底</option>
+            </select>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <nav class="pagination" aria-label="绘本翻页">
+      <button class="page-button previous" id="previous" type="button" disabled>上一页</button>
+      <div class="progress">
+        <div class="page-dots" id="page-dots" aria-label="跳到指定页"></div>
+        <span class="page-counter" id="page-counter" role="status">封面 · 01 / 04</span>
+      </div>
+      <button class="page-button next" id="next" type="button">下一页</button>
+    </nav>
+  </main>
+
+  <dialog class="book-index" id="book-index" aria-labelledby="index-title">
+    <div class="index-heading">
+      <h2 id="index-title">目录</h2>
+      <button class="close-index" id="close-index" type="button" aria-label="关闭目录">×</button>
+    </div>
+    <ol class="chapter-list" id="chapter-list"></ol>
+  </dialog>
+</body>
+</html>
